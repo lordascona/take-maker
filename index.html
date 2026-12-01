@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Take Marker">
+<meta name="theme-color" content="#0b0d10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<title>Take Marker</title>
+<style>
+:root{
+  --bg:#0b0d10; --panel:#15181d; --panel2:#1d2128; --line:#2a2f38;
+  --text:#f2f4f7; --muted:#8b93a1;
+  --good:#22c55e; --good-d:#14532d; --bad:#ef4444; --bad-d:#7f1d1d;
+  --accent:#60a5fa;
+  --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+input,textarea,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);
+  border-radius:12px;padding:12px;width:100%;-webkit-user-select:text;user-select:text}
+textarea{min-height:90px;resize:vertical}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;padding-top:var(--safe-t)}
+.screen.on{display:flex}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;min-height:52px}
+header h1{flex:1;margin:0;font-size:17px;font-weight:650;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{min-width:64px;padding:8px 4px;color:var(--accent);font-size:16px}
+.hbtn.r{text-align:right}.hbtn.l{text-align:left}
+
+/* Sessions list */
+.list{flex:1;overflow:auto;padding:4px 14px calc(110px + var(--safe-b))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.card .t{font-weight:600}.card .s{color:var(--muted);font-size:13px;margin-top:2px}
+.card .grow{flex:1;min-width:0}
+.pill{font-size:13px;padding:3px 8px;border-radius:99px;background:var(--panel2)}
+.empty{color:var(--muted);text-align:center;margin-top:30vh;padding:0 30px}
+.fab{position:fixed;left:14px;right:14px;bottom:calc(16px + var(--safe-b));height:58px;border-radius:16px;
+  background:var(--accent);color:#06121f;font-weight:700;font-size:17px}
+
+/* Recorder */
+.clock{padding:4px 16px 10px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+.clock .cl{flex:1;min-width:0}
+.clock .lbl{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.clock .big{font-size:clamp(26px,9vw,38px);font-weight:600;letter-spacing:-.5px;line-height:1.1}
+.clock .mid{font-size:22px;font-weight:500;line-height:1.15}
+.clock .tc{color:var(--muted);font-size:13px}
+.sync{flex:none;padding:10px 12px;text-align:center;line-height:1.3;border-radius:12px;background:var(--panel2);font-size:13px;color:var(--accent)}
+.stats{display:flex;gap:10px;padding:10px 16px;font-size:14px;color:var(--muted);align-items:center}
+.stats b{color:var(--text)}
+.mlist{flex:1;overflow:auto;padding:0 12px 8px;min-height:0}
+.mrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 10px;border-radius:12px;background:var(--panel);margin:6px 0;border-left:4px solid var(--line)}
+.mrow.g{border-left-color:var(--good)}.mrow.b{border-left-color:var(--bad)}
+.mrow .n{color:var(--muted);font-size:13px;width:34px}
+.mrow .ic{font-size:20px}
+.mrow .tm{flex:1;min-width:0}
+.mrow .tm .a{font-size:16px}.mrow .tm .c{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .note{color:var(--text)}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px calc(12px + var(--safe-b));height:38vh;min-height:220px}
+.pad{border-radius:24px;font-size:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  transition:transform .06s, filter .06s;touch-action:none;position:relative;overflow:hidden}
+.pad span{font-size:15px;font-weight:700;letter-spacing:.06em}
+.pad.g{background:linear-gradient(160deg,#1f9d4f,#15803d);box-shadow:inset 0 0 0 2px #4ade8055}
+.pad.b{background:linear-gradient(160deg,#dc3a3a,#b91c1c);box-shadow:inset 0 0 0 2px #f8717155}
+.pad.down{transform:scale(.96);filter:brightness(1.25)}
+.flash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s}
+.flash.g{background:radial-gradient(circle at 25% 80%,#22c55e66,transparent 60%)}
+.flash.b{background:radial-gradient(circle at 75% 80%,#ef444466,transparent 60%)}
+.flash.on{opacity:1;transition:none}
+
+/* Sheet */
+.scrim{position:fixed;inset:0;background:#000a;display:none;z-index:10}
+.scrim.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--panel);border-radius:22px 22px 0 0;
+  padding:8px 18px calc(18px + var(--safe-b));z-index:11;transform:translateY(105%);transition:transform .22s ease}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
+.sheet h2{margin:4px 0 14px;font-size:19px}
+.field{margin:12px 0}
+.field label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px 2px}
+.seg{display:flex;background:var(--panel2);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;padding:10px 6px;border-radius:10px;font-size:15px}
+.seg button.on{background:#3a414d}
+.seg.rate button.on.g{background:var(--good-d)}.seg.rate button.on.b{background:var(--bad-d)}
+.row{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;padding:14px;border-radius:14px;background:var(--panel2);font-weight:600}
+.btn.pri{background:var(--accent);color:#06121f}
+.btn.del{background:transparent;color:var(--bad);border:1px solid #ef444455}
+.info{background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:14px}
+.info div{display:flex;justify-content:space-between;padding:2px 0}
+.info span:first-child{color:var(--muted)}
+.hint{color:var(--muted);font-size:13px;margin:6px 2px}
+.xbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;border-radius:14px;background:var(--panel2);margin:8px 0}
+.xbtn .ic{font-size:24px}.xbtn .t{font-weight:600}.xbtn .s{font-size:13px;color:var(--muted)}
+details{margin-top:14px;color:var(--muted);font-size:14px}
+details summary{color:var(--accent);padding:6px 0}
+details ol{padding-left:20px;margin:6px 0}
+
+.toast{position:fixed;left:50%;bottom:calc(max(38vh,220px) + 14px);transform:translate(-50%,0) scale(.9);opacity:0;pointer-events:none;transition:transform .2s,opacity .2s;background:#262b33;border:1px solid var(--line);
+  border-radius:14px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:14px;z-index:20;white-space:nowrap;font-size:15px}
+.toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto;box-shadow:0 8px 30px #000a}
+.toast button{color:var(--accent);font-weight:600;padding:4px 6px}
+@media (min-width:700px){ .pads{max-width:700px;margin:0 auto;width:100%} .sheet{max-width:600px;margin:0 auto} }
+</style>
+</head>
+<body>
+
+<!-- Sessions -->
+<section id="sSessions" class="screen on">
+  <header><span class="hbtn l"></span><h1>Take Marker</h1><span class="hbtn r"></span></header>
+  <div class="list" id="sessionList"></div>
+  <button class="fab" id="newSession">＋ Neue Session</button>
+</section>
+
+<!-- Recorder -->
+<section id="sRec" class="screen">
+  <header>
+    <button class="hbtn l" id="back">‹ Sessions</button>
+    <h1 id="recTitle">Session</h1>
+    <button class="hbtn r" id="openMenu">Export</button>
+  </header>
+  <div class="clock">
+    <div class="cl">
+      <div class="lbl">Uhrzeit</div>
+      <div class="big mono" id="cTod">--:--:--.---</div>
+      <div class="lbl" style="margin-top:6px">Laufzeit</div>
+      <div class="mid mono" id="cRun">00:00:00.000</div>
+      <div class="tc mono" id="cTc">TC --:--:--:--</div>
+    </div>
+    <button class="sync" id="syncBtn" title="Laufzeit auf 0 setzen">⟲<br>Laufzeit<br>auf 0</button>
+  </div>
+  <div class="stats">
+    <span>👍 <b id="nGood">0</b></span><span>👎 <b id="nBad">0</b></span>
+    <span style="flex:1"></span>
+    <button id="editSession" style="color:var(--accent);font-size:14px">⚙︎ Einstellungen</button>
+  </div>
+  <div class="mlist" id="markerList"></div>
+  <div class="pads">
+    <button class="pad g" id="padGood" aria-label="Gut markieren">👍<span>GUT</span></button>
+    <button class="pad b" id="padBad" aria-label="Schlecht markieren">👎<span>SCHLECHT</span></button>
+  </div>
+</section>
+
+<div class="flash g" id="flashG"></div><div class="flash b" id="flashB"></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"><span id="toastText"></span><button id="toastUndo">Rückgängig</button></div>
+
+<script>
+'use strict';
+/* ---------- Storage ---------- */
+const KEY = 'takemarker.v1';
+let db = load();
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && Array.isArray(d.sessions)) return d; }catch(e){}
+  return {sessions:[]};
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch(e){ alert('Speichern fehlgeschlagen: ' + e.message); }
+}
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+/* ---------- Time helpers ---------- */
+const FPS = {
+  '23.976':{tb:24,ntsc:true}, '24':{tb:24,ntsc:false}, '25':{tb:25,ntsc:false},
+  '29.97':{tb:30,ntsc:true}, '30':{tb:30,ntsc:false}, '50':{tb:50,ntsc:false},
+  '59.94':{tb:60,ntsc:true}, '60':{tb:60,ntsc:false}
+};
+const realFps = k => FPS[k].ntsc ? FPS[k].tb*1000/1001 : FPS[k].tb;
+const p2 = n => String(n).padStart(2,'0'), p3 = n => String(n).padStart(3,'0');
+const nowMs = () => performance.timeOrigin + performance.now();
+const evMs = e => (e && e.timeStamp > 0 && Math.abs(performance.timeOrigin + e.timeStamp - Date.now()) < 2000)
+  ? performance.timeOrigin + e.timeStamp : nowMs();
+
+function fmtTod(t){ const d=new Date(t); return `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}.${p3(d.getMilliseconds())}`; }
+function fmtDur(ms){
+  const neg = ms<0; ms=Math.abs(Math.floor(ms));
+  const h=Math.floor(ms/3600000), m=Math.floor(ms/60000)%60, s=Math.floor(ms/1000)%60;
+  return (neg?'-':'')+`${p2(h)}:${p2(m)}:${p2(s)}.${p3(ms%1000)}`;
+}
+function fmtDate(t){ const d=new Date(t); return `${p2(d.getDate())}.${p2(d.getMonth()+1)}.${d.getFullYear()}`; }
+function tcFromFrames(f, tb){
+  const neg=f<0; f=Math.abs(f);
+  const ff=f%tb, s=Math.floor(f/tb);
+  return (neg?'-':'')+`${p2(Math.floor(s/3600))}:${p2(Math.floor(s/60)%60)}:${p2(s%60)}:${p2(ff)}`;
+}
+// Time-of-day timecode frames (as a TOD-synced camera displays it)
+function todFrames(t, tb){
+  const d=new Date(t);
+  const secs=d.getHours()*3600+d.getMinutes()*60+d.getSeconds();
+  return secs*tb + Math.floor(d.getMilliseconds()/1000*tb);
+}
+function runFrames(t, s){ return Math.floor((t - s.t0)/1000*realFps(s.fps)); }
+function markerFrames(s, t){ return s.tcBase==='tod' ? todFrames(t, FPS[s.fps].tb) : runFrames(t, s); }
+function markerTc(s, t){ return tcFromFrames(markerFrames(s,t), FPS[s.fps].tb); }
+
+/* ---------- Utilities ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+function haptic(){
+  try{
+    if(navigator.vibrate && navigator.vibrate(25)) return;
+    // iOS 18+: toggling a native switch triggers the Taptic Engine
+    const l=document.createElement('label'); l.setAttribute('aria-hidden','true'); l.style.display='none';
+    const i=document.createElement('input'); i.type='checkbox'; i.setAttribute('switch','');
+    l.appendChild(i); document.body.appendChild(l); l.click(); l.remove();
+  }catch(e){}
+}
+
+/* ---------- State ---------- */
+let cur = null; // current session
+const sorted = s => s.markers.slice().sort((a,b)=>a.t-b.t);
+const numberOf = (s, m) => sorted(s).indexOf(m)+1;
+
+/* ---------- Screens ---------- */
+function show(id){ document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on', e.id===id)); }
+
+function renderSessions(){
+  const el=$('sessionList');
+  if(!db.sessions.length){ el.innerHTML='<div class="empty">Noch keine Session.<br>Leg eine an, z.&nbsp;B. pro Drehtag oder Szene.</div>'; return; }
+  el.innerHTML = db.sessions.slice().sort((a,b)=>b.createdAt-a.createdAt).map(s=>{
+    const g=s.markers.filter(m=>m.r>0).length, b=s.markers.length-g;
+    return `<button class="card" data-id="${s.id}"><div class="grow"><div class="t">${esc(s.name)}</div>
+      <div class="s">${fmtDate(s.createdAt)} · ${s.fps} fps · TC ${s.tcBase==='tod'?'Uhrzeit':'Laufzeit'}</div></div>
+      <span class="pill">👍 ${g}</span><span class="pill">👎 ${b}</span></button>`;
+  }).join('');
+}
+$('sessionList').addEventListener('click', e=>{
+  const c=e.target.closest('.card'); if(c) openSession(c.dataset.id);
+});
+
+function openSession(id){
+  cur = db.sessions.find(s=>s.id===id); if(!cur) return;
+  db.activeId=id; save();
+  $('recTitle').textContent=cur.name;
+  renderMarkers(); show('sRec'); wake(true);
+}
+$('back').onclick=()=>{ cur=null; db.activeId=null; save(); renderSessions(); show('sSessions'); wake(false); };
+
+function renderMarkers(){
+  const list=sorted(cur);
+  const g=list.filter(m=>m.r>0).length;
+  $('nGood').textContent=g; $('nBad').textContent=list.length-g;
+  const el=$('markerList');
+  if(!list.length){ el.innerHTML='<div class="hint" style="text-align:center;margin-top:24px">Drück 👍 oder 👎 – der Zeitpunkt wird sofort gespeichert.<br>Tippe danach auf einen Marker, um eine Notiz hinzuzufügen.</div>'; return; }
+  el.innerHTML = list.map((m,i)=>({m,i})).reverse().map(({m,i})=>`
+    <button class="mrow ${m.r>0?'g':'b'}" data-id="${m.id}">
+      <span class="n mono">#${i+1}</span><span class="ic">${m.r>0?'👍':'👎'}</span>
+      <span class="tm"><div class="a mono">${fmtTod(m.t)}</div>
+      <div class="c"><span class="mono">${fmtDur(m.t-cur.t0)} · ${markerTc(cur,m.t)}</span>${m.note?` · <span class="note">${esc(m.note)}</span>`:''}</div></span>
+      <span style="color:var(--muted)">›</span>
+    </button>`).join('');
+}
+$('markerList').addEventListener('click', e=>{
+  const r=e.target.closest('.mrow'); if(r) editMarker(r.dataset.id);
+});
+
+/* ---------- Live clock ---------- */
+function tick(){
+  if(cur){
+    const t=Date.now();
+    $('cTod').textContent=fmtTod(t);
+    $('cRun').textContent=fmtDur(t-cur.t0);
+    $('cTc').textContent=`TC ${markerTc(cur,t)} @ ${cur.fps}${cur.tcBase==='tod'?' (Uhrzeit)':' (Laufzeit)'}`;
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------- Marking ---------- */
+let lastAdded=null, toastTimer=null;
+function mark(r, e){
+  if(!cur) return;
+  const m={id:uid(), t:evMs(e), r, note:''};
+  cur.markers.push(m); save(); renderMarkers();
+  const f=$(r>0?'flashG':'flashB'); f.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')));
+  lastAdded=m;
+  $('toastText').textContent=`${r>0?'👍':'👎'} #${numberOf(cur,m)}  ${fmtTod(m.t)}`;
+  $('toast').classList.add('on'); clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>$('toast').classList.remove('on'), 3500);
+}
+for(const [id,r] of [['padGood',1],['padBad',-1]]){
+  const b=$(id);
+  b.addEventListener('pointerdown', e=>{ e.preventDefault(); b.classList.add('down'); mark(r,e); });
+  const up=()=>b.classList.remove('down');
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+  b.addEventListener('click', haptic);
+}
+$('toastUndo').onclick=()=>{
+  if(cur && lastAdded){ cur.markers=cur.markers.filter(m=>m!==lastAdded); lastAdded=null; save(); renderMarkers(); }
+  $('toast').classList.remove('on');
+};
+
+$('syncBtn').onclick=()=>{
+  if(cur.markers.length && !confirm('Laufzeit jetzt auf 00:00:00 setzen?\nDie Laufzeiten vorhandener Marker werden neu berechnet (Uhrzeiten bleiben gleich).')) return;
+  cur.t0=nowMs(); save(); renderMarkers();
+};
+
+/* ---------- Wake lock ---------- */
+let wl=null;
+async function wake(on){
+  try{
+    if(on && 'wakeLock' in navigator){ wl=await navigator.wakeLock.request('screen'); }
+    else if(wl){ await wl.release(); wl=null; }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && cur) wake(true); });
+
+/* ---------- Sheet ---------- */
+function openSheet(html){ $('sheet').innerHTML='<div class="grab"></div>'+html; $('scrim').classList.add('on'); $('sheet').classList.add('on'); }
+function closeSheet(){ $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); }
+$('scrim').onclick=closeSheet;
+function segBind(root){
+  root.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); seg.dataset.v=b.dataset.v;
+  }));
+}
+const segHtml=(name,opts,val,cls='')=>`<div class="seg ${cls}" data-name="${name}" data-v="${val}">${opts.map(([v,l,c])=>`<button type="button" data-v="${v}" class="${v==val?'on':''} ${c||''}">${l}</button>`).join('')}</div>`;
+
+/* Session create / edit */
+function sessionForm(s){
+  const isNew=!s;
+  const last = db.sessions.slice().sort((a,b)=>b.createdAt-a.createdAt)[0];
+  const d = s || {name:`Dreh ${fmtDate(Date.now())} – ${db.sessions.filter(x=>fmtDate(x.createdAt)===fmtDate(Date.now())).length+1}`,
+                  fps: last?last.fps:'25', tcBase: last?last.tcBase:'tod'};
+  openSheet(`<h2>${isNew?'Neue Session':'Session-Einstellungen'}</h2>
+    <div class="field"><label>Name (Drehtag, Szene …)</label><input id="fName" value="${esc(d.name)}" maxlength="80"></div>
+    <div class="field"><label>Framerate</label><select id="fFps">${Object.keys(FPS).map(k=>`<option ${k===d.fps?'selected':''}>${k}</option>`).join('')}</select></div>
+    <div class="field"><label>Timecode für Premiere-Export</label>
+      ${segHtml('tc',[['tod','Uhrzeit'],['run','Laufzeit ab Start']],d.tcBase)}
+      <div class="hint">„Uhrzeit“, wenn die Kamera mit Time-of-Day-Timecode aufnimmt (TC = Uhrzeit). „Laufzeit“, wenn du die Laufzeit beim Kamerastart mit ⟲ auf 0 setzt.</div></div>
+    <div class="row">${isNew?'':'<button class="btn del" id="fDel">Löschen</button>'}<button class="btn pri" id="fOk">${isNew?'Starten':'Speichern'}</button></div>`);
+  segBind($('sheet'));
+  $('fOk').onclick=()=>{
+    const name=$('fName').value.trim()||'Session', fps=$('fFps').value, tcBase=$('sheet').querySelector('.seg').dataset.v;
+    if(isNew){
+      const n={id:uid(),name,fps,tcBase,createdAt:Date.now(),t0:nowMs(),markers:[]};
+      db.sessions.push(n); save(); closeSheet(); openSession(n.id);
+    }else{ Object.assign(s,{name,fps,tcBase}); save(); $('recTitle').textContent=name; renderMarkers(); closeSheet(); }
+  };
+  if(!isNew) $('fDel').onclick=()=>{
+    if(!confirm(`Session „${s.name}“ mit ${s.markers.length} Markern endgültig löschen?`)) return;
+    db.sessions=db.sessions.filter(x=>x!==s); save(); closeSheet(); $('back').onclick();
+  };
+}
+$('newSession').onclick=()=>sessionForm(null);
+$('editSession').onclick=()=>sessionForm(cur);
+
+/* Marker edit */
+function editMarker(id){
+  const m=cur.markers.find(x=>x.id===id); if(!m) return;
+  openSheet(`<h2>Marker #${numberOf(cur,m)}</h2>
+    <div class="info mono">
+      <div><span>Uhrzeit</span><span>${fmtTod(m.t)}</span></div>
+      <div><span>Laufzeit</span><span>${fmtDur(m.t-cur.t0)}</span></div>
+      <div><span>Timecode</span><span>${markerTc(cur,m.t)} @ ${cur.fps}</span></div>
+    </div>
+    <div class="field"><label>Bewertung</label>${segHtml('r',[['1','👍 Gut','g'],['-1','👎 Schlecht','b']],m.r,'rate')}</div>
+    <div class="field"><label>Notiz</label><textarea id="mNote" placeholder="z. B. Take 3, Fokus unscharf, bester Gag …" maxlength="500">${esc(m.note)}</textarea></div>
+    <div class="row"><button class="btn del" id="mDel">Löschen</button><button class="btn pri" id="mOk">Speichern</button></div>`);
+  segBind($('sheet'));
+  $('mOk').onclick=()=>{ m.r=Number($('sheet').querySelector('.seg').dataset.v); m.note=$('mNote').value.trim(); save(); renderMarkers(); closeSheet(); };
+  $('mDel').onclick=()=>{ if(!confirm('Marker löschen?')) return; cur.markers=cur.markers.filter(x=>x!==m); save(); renderMarkers(); closeSheet(); };
+}
+
+/* ---------- Export ---------- */
+const fileBase = s => s.name.replace(/[^\p{L}\p{N}\-_ ]+/gu,'').trim().replace(/\s+/g,'_') || 'session';
+const xmlEsc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+
+function buildPremiereXml(s){
+  const {tb,ntsc}=FPS[s.fps]; const list=sorted(s);
+  const rate=`<rate><timebase>${tb}</timebase><ntsc>${ntsc?'TRUE':'FALSE'}</ntsc></rate>`;
+  let start=0;
+  if(s.tcBase==='tod' && list.length){
+    const minF=Math.min(...list.map(m=>todFrames(m.t,tb)));
+    start=Math.floor(minF/(60*tb))*60*tb; // sequence starts at the full minute before the first marker
+  }
+  const ins=list.map(m=>Math.max(0, markerFrames(s,m.t)-start));
+  const dur=(ins.length?Math.max(...ins):0)+10*tb;
+  const markers=list.map((m,i)=>`
+    <marker>
+      <comment>${xmlEsc([m.note, 'Uhrzeit '+fmtTod(m.t), 'Laufzeit '+fmtDur(m.t-s.t0)].filter(Boolean).join(' | '))}</comment>
+      <name>${m.r>0?'GUT':'SCHLECHT'} #${i+1}</name>
+      <in>${ins[i]}</in>
+      <out>-1</out>
+    </marker>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xmeml>
+<xmeml version="4">
+  <sequence id="takemarker-${s.id}">
+    <name>${xmlEsc('Marker – '+s.name)}</name>
+    <duration>${dur}</duration>
+    ${rate}
+    <timecode>
+      ${rate}
+      <string>${tcFromFrames(start,tb)}</string>
+      <frame>${start}</frame>
+      <displayformat>NDF</displayformat>
+    </timecode>
+    <media>
+      <video>
+        <format><samplecharacteristics>${rate}<width>1920</width><height>1080</height></samplecharacteristics></format>
+        <track/>
+      </video>
+      <audio><track/></audio>
+    </media>${markers}
+  </sequence>
+</xmeml>
+`;
+}
+function buildTxt(s){
+  const list=sorted(s), g=list.filter(m=>m.r>0).length;
+  const lines=[
+    `Session: ${s.name}`,
+    `Datum:   ${fmtDate(s.createdAt)}`,
+    `Framerate: ${s.fps} fps · Timecode-Basis: ${s.tcBase==='tod'?'Uhrzeit':'Laufzeit ab Start'}`,
+    `Laufzeit-Start (00:00:00): ${fmtTod(s.t0)}`,
+    `Marker: ${list.length} (👍 ${g} / 👎 ${list.length-g})`,
+    '',
+    'Nr   Bewertung     Uhrzeit        Laufzeit       Timecode     Notiz',
+    '-'.repeat(86)
+  ];
+  list.forEach((m,i)=>lines.push(
+    `${String(i+1).padEnd(4)} ${(m.r>0?'👍 GUT':'👎 SCHLECHT').padEnd(13)} ${fmtTod(m.t)}   ${fmtDur(m.t-s.t0).padEnd(13)}  ${markerTc(s,m.t).padEnd(11)}  ${m.note.replace(/\s+/g,' ')}`));
+  return lines.join('\n')+'\n';
+}
+function buildCsv(s){
+  const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const rows=[['Nr','Bewertung','Uhrzeit','Laufzeit','Timecode','Framerate','Notiz']];
+  sorted(s).forEach((m,i)=>rows.push([i+1,m.r>0?'gut':'schlecht',fmtTod(m.t),fmtDur(m.t-s.t0),markerTc(s,m.t),s.fps,m.note]));
+  return '﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')+'\r\n';
+}
+function mkFile(name, text, type){ return new File([text], name, {type}); }
+async function shareFiles(files){
+  for(const variant of [files, files.map(f=>new File([f], f.name, {type:'text/plain'}))]){
+    try{
+      if(navigator.canShare && navigator.canShare({files:variant})){ await navigator.share({files:variant}); return; }
+    }catch(e){ if(e.name==='AbortError') return; }
+  }
+  for(const f of files){
+    const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  }
+}
+function openExport(){
+  const s=cur;
+  if(!s.markers.length){ alert('Noch keine Marker in dieser Session.'); return; }
+  const b=fileBase(s);
+  const files={
+    xml:()=>mkFile(`${b}_Premiere-Marker.xml`, buildPremiereXml(s), 'application/xml'),
+    txt:()=>mkFile(`${b}_Marker.txt`, buildTxt(s), 'text/plain'),
+    csv:()=>mkFile(`${b}_Marker.csv`, buildCsv(s), 'text/csv'),
+  };
+  openSheet(`<h2>Export · ${esc(s.name)}</h2>
+    <button class="xbtn" data-k="xml"><span class="ic">🎬</span><span><div class="t">Premiere-Pro-Marker (.xml)</div><div class="s">Sequenz mit allen Markern, Name GUT/SCHLECHT, Notiz als Kommentar</div></span></button>
+    <button class="xbtn" data-k="txt"><span class="ic">📝</span><span><div class="t">Textliste (.txt)</div><div class="s">Lesbare Übersicht zum Weiterschicken</div></span></button>
+    <button class="xbtn" data-k="csv"><span class="ic">📊</span><span><div class="t">Tabelle (.csv)</div><div class="s">Für Excel / Numbers</div></span></button>
+    <button class="xbtn" data-k="all"><span class="ic">📦</span><span><div class="t">Alle drei Dateien</div><div class="s">Zusammen teilen (AirDrop, Mail, Dateien …)</div></span></button>
+    <details><summary>So kommen die Marker in Premiere Pro</summary><ol>
+      <li>XML-Datei auf den Rechner bringen (AirDrop, Mail …).</li>
+      <li>Premiere: <b>Datei › Importieren</b> → XML wählen. Es entsteht eine Sequenz „Marker – ${esc(s.name)}“ mit allen Markern.</li>
+      <li>Timecode-Basis „Uhrzeit“: Die Sequenz beginnt bei der vollen Minute vor dem ersten Marker. Leg deine Clips anhand ihres Quell-Timecodes in diese Sequenz (z.&nbsp;B. per Synchronisieren nach Timecode) – die Marker sitzen dann an der richtigen Stelle.</li>
+      <li>Laufzeit-Basis: Die Sequenz beginnt bei 00:00:00:00 = Moment, an dem du ⟲ gedrückt hast.</li>
+      <li>Marker lassen sich im Marker-Fenster auswählen und per Kopieren/Einfügen in andere Sequenzen übernehmen.</li>
+    </ol></details>`);
+  $('sheet').querySelectorAll('.xbtn').forEach(x=>x.onclick=()=>{
+    const k=x.dataset.k; shareFiles(k==='all'?[files.xml(),files.txt(),files.csv()]:[files[k]()]);
+  });
+}
+$('openMenu').onclick=openExport;
+
+/* ---------- Boot ---------- */
+renderSessions();
+if(db.activeId && db.sessions.some(s=>s.id===db.activeId)) openSession(db.activeId);
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+// expose builders for testing
+window.__tm={buildPremiereXml,buildTxt,buildCsv,get db(){return db}};
+</script>
+</body>
+</html>
