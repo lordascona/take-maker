@@ -16,7 +16,7 @@
 :root{
   --bg:#0b0d10; --panel:#15181d; --panel2:#1d2128; --line:#2a2f38;
   --text:#f2f4f7; --muted:#8b93a1;
-  --good:#22c55e; --good-d:#14532d; --bad:#ef4444; --bad-d:#7f1d1d;
+  --good:#22c55e; --good-d:#14532d; --ok:#eab308; --ok-d:#713f12; --bad:#ef4444; --bad-d:#7f1d1d;
   --accent:#60a5fa;
   --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
 }
@@ -58,22 +58,24 @@ header h1{flex:1;margin:0;font-size:17px;font-weight:650;text-align:center;white
 .stats b{color:var(--text)}
 .mlist{flex:1;overflow:auto;padding:0 12px 8px;min-height:0}
 .mrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 10px;border-radius:12px;background:var(--panel);margin:6px 0;border-left:4px solid var(--line)}
-.mrow.g{border-left-color:var(--good)}.mrow.b{border-left-color:var(--bad)}
+.mrow.g{border-left-color:var(--good)}.mrow.o{border-left-color:var(--ok)}.mrow.b{border-left-color:var(--bad)}
 .mrow .n{color:var(--muted);font-size:13px;width:34px}
 .mrow .ic{font-size:20px}
 .mrow .tm{flex:1;min-width:0}
 .mrow .tm .a{font-size:16px}.mrow .tm .c{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .note{color:var(--text)}
-.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px calc(12px + var(--safe-b));height:38vh;min-height:220px}
-.pad{border-radius:24px;font-size:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+.pads{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:10px 12px calc(12px + var(--safe-b));height:38vh;min-height:220px}
+.pad{border-radius:22px;font-size:clamp(40px,13vw,64px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
   transition:transform .06s, filter .06s;touch-action:none;position:relative;overflow:hidden}
-.pad span{font-size:15px;font-weight:700;letter-spacing:.06em}
+.pad span{font-size:clamp(12px,3.6vw,15px);font-weight:700;letter-spacing:.06em}
 .pad.g{background:linear-gradient(160deg,#1f9d4f,#15803d);box-shadow:inset 0 0 0 2px #4ade8055}
+.pad.o{background:linear-gradient(160deg,#e3b008,#b88a04);color:#1a1300;box-shadow:inset 0 0 0 2px #fde04755}
 .pad.b{background:linear-gradient(160deg,#dc3a3a,#b91c1c);box-shadow:inset 0 0 0 2px #f8717155}
 .pad.down{transform:scale(.96);filter:brightness(1.25)}
 .flash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s}
-.flash.g{background:radial-gradient(circle at 25% 80%,#22c55e66,transparent 60%)}
-.flash.b{background:radial-gradient(circle at 75% 80%,#ef444466,transparent 60%)}
+.flash.g{background:radial-gradient(circle at 17% 80%,#22c55e66,transparent 60%)}
+.flash.o{background:radial-gradient(circle at 50% 80%,#eab30866,transparent 60%)}
+.flash.b{background:radial-gradient(circle at 83% 80%,#ef444466,transparent 60%)}
 .flash.on{opacity:1;transition:none}
 
 /* Sheet */
@@ -87,9 +89,9 @@ header h1{flex:1;margin:0;font-size:17px;font-weight:650;text-align:center;white
 .field{margin:12px 0}
 .field label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px 2px}
 .seg{display:flex;background:var(--panel2);border-radius:12px;padding:3px;gap:3px}
-.seg button{flex:1;padding:10px 6px;border-radius:10px;font-size:15px}
+.seg button{flex:1;padding:10px 4px;border-radius:10px;font-size:clamp(13px,3.8vw,15px);white-space:nowrap}
 .seg button.on{background:#3a414d}
-.seg.rate button.on.g{background:var(--good-d)}.seg.rate button.on.b{background:var(--bad-d)}
+.seg.rate button.on.g{background:var(--good-d)}.seg.rate button.on.o{background:var(--ok-d)}.seg.rate button.on.b{background:var(--bad-d)}
 .row{display:flex;gap:10px;margin-top:16px}
 .btn{flex:1;padding:14px;border-radius:14px;background:var(--panel2);font-weight:600}
 .btn.pri{background:var(--accent);color:#06121f}
@@ -138,18 +140,19 @@ details ol{padding-left:20px;margin:6px 0}
     <button class="sync" id="syncBtn" title="Laufzeit auf 0 setzen">⟲<br>Laufzeit<br>auf 0</button>
   </div>
   <div class="stats">
-    <span>👍 <b id="nGood">0</b></span><span>👎 <b id="nBad">0</b></span>
+    <span>👍 <b id="nGood">0</b></span><span>👌 <b id="nOk">0</b></span><span>👎 <b id="nBad">0</b></span>
     <span style="flex:1"></span>
     <button id="editSession" style="color:var(--accent);font-size:14px">⚙︎ Einstellungen</button>
   </div>
   <div class="mlist" id="markerList"></div>
   <div class="pads">
     <button class="pad g" id="padGood" aria-label="Gut markieren">👍<span>GUT</span></button>
+    <button class="pad o" id="padOk" aria-label="OK markieren">👌<span>OK</span></button>
     <button class="pad b" id="padBad" aria-label="Schlecht markieren">👎<span>SCHLECHT</span></button>
   </div>
 </section>
 
-<div class="flash g" id="flashG"></div><div class="flash b" id="flashB"></div>
+<div class="flash g" id="flashG"></div><div class="flash o" id="flashO"></div><div class="flash b" id="flashB"></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"><span id="toastText"></span><button id="toastUndo">Rückgängig</button></div>
@@ -217,6 +220,11 @@ function haptic(){
   }catch(e){}
 }
 
+/* ---------- Ratings ---------- */
+const RATE={'1':{ic:'👍',w:'GUT',l:'gut',c:'g',f:'flashG'},'0':{ic:'👌',w:'OK',l:'ok',c:'o',f:'flashO'},'-1':{ic:'👎',w:'SCHLECHT',l:'schlecht',c:'b',f:'flashB'}};
+const RT=r=>RATE[String(r)]||RATE['-1'];
+const counts=ms=>({g:ms.filter(m=>m.r===1).length,o:ms.filter(m=>m.r===0).length,b:ms.filter(m=>m.r===-1).length});
+
 /* ---------- State ---------- */
 let cur = null; // current session
 const sorted = s => s.markers.slice().sort((a,b)=>a.t-b.t);
@@ -229,10 +237,10 @@ function renderSessions(){
   const el=$('sessionList');
   if(!db.sessions.length){ el.innerHTML='<div class="empty">Noch keine Session.<br>Leg eine an, z.&nbsp;B. pro Drehtag oder Szene.</div>'; return; }
   el.innerHTML = db.sessions.slice().sort((a,b)=>b.createdAt-a.createdAt).map(s=>{
-    const g=s.markers.filter(m=>m.r>0).length, b=s.markers.length-g;
+    const {g,o,b}=counts(s.markers);
     return `<button class="card" data-id="${s.id}"><div class="grow"><div class="t">${esc(s.name)}</div>
       <div class="s">${fmtDate(s.createdAt)} · ${s.fps} fps · TC ${s.tcBase==='tod'?'Uhrzeit':'Laufzeit'}</div></div>
-      <span class="pill">👍 ${g}</span><span class="pill">👎 ${b}</span></button>`;
+      <span class="pill">👍 ${g}</span><span class="pill">👌 ${o}</span><span class="pill">👎 ${b}</span></button>`;
   }).join('');
 }
 $('sessionList').addEventListener('click', e=>{
@@ -249,13 +257,13 @@ $('back').onclick=()=>{ cur=null; db.activeId=null; save(); renderSessions(); sh
 
 function renderMarkers(){
   const list=sorted(cur);
-  const g=list.filter(m=>m.r>0).length;
-  $('nGood').textContent=g; $('nBad').textContent=list.length-g;
+  const c=counts(list);
+  $('nGood').textContent=c.g; $('nOk').textContent=c.o; $('nBad').textContent=c.b;
   const el=$('markerList');
-  if(!list.length){ el.innerHTML='<div class="hint" style="text-align:center;margin-top:24px">Drück 👍 oder 👎 – der Zeitpunkt wird sofort gespeichert.<br>Tippe danach auf einen Marker, um eine Notiz hinzuzufügen.</div>'; return; }
+  if(!list.length){ el.innerHTML='<div class="hint" style="text-align:center;margin-top:24px">Drück 👍, 👌 oder 👎 – der Zeitpunkt wird sofort gespeichert.<br>Tippe danach auf einen Marker, um eine Notiz hinzuzufügen.</div>'; return; }
   el.innerHTML = list.map((m,i)=>({m,i})).reverse().map(({m,i})=>`
-    <button class="mrow ${m.r>0?'g':'b'}" data-id="${m.id}">
-      <span class="n mono">#${i+1}</span><span class="ic">${m.r>0?'👍':'👎'}</span>
+    <button class="mrow ${RT(m.r).c}" data-id="${m.id}">
+      <span class="n mono">#${i+1}</span><span class="ic">${RT(m.r).ic}</span>
       <span class="tm"><div class="a mono">${fmtTod(m.t)}</div>
       <div class="c"><span class="mono">${fmtDur(m.t-cur.t0)} · ${markerTc(cur,m.t)}</span>${m.note?` · <span class="note">${esc(m.note)}</span>`:''}</div></span>
       <span style="color:var(--muted)">›</span>
@@ -283,13 +291,13 @@ function mark(r, e){
   if(!cur) return;
   const m={id:uid(), t:evMs(e), r, note:''};
   cur.markers.push(m); save(); renderMarkers();
-  const f=$(r>0?'flashG':'flashB'); f.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')));
+  const f=$(RT(r).f); f.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')));
   lastAdded=m;
-  $('toastText').textContent=`${r>0?'👍':'👎'} #${numberOf(cur,m)}  ${fmtTod(m.t)}`;
+  $('toastText').textContent=`${RT(r).ic} #${numberOf(cur,m)}  ${fmtTod(m.t)}`;
   $('toast').classList.add('on'); clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>$('toast').classList.remove('on'), 3500);
 }
-for(const [id,r] of [['padGood',1],['padBad',-1]]){
+for(const [id,r] of [['padGood',1],['padOk',0],['padBad',-1]]){
   const b=$(id);
   b.addEventListener('pointerdown', e=>{ e.preventDefault(); b.classList.add('down'); mark(r,e); });
   const up=()=>b.classList.remove('down');
@@ -366,7 +374,7 @@ function editMarker(id){
       <div><span>Laufzeit</span><span>${fmtDur(m.t-cur.t0)}</span></div>
       <div><span>Timecode</span><span>${markerTc(cur,m.t)} @ ${cur.fps}</span></div>
     </div>
-    <div class="field"><label>Bewertung</label>${segHtml('r',[['1','👍 Gut','g'],['-1','👎 Schlecht','b']],m.r,'rate')}</div>
+    <div class="field"><label>Bewertung</label>${segHtml('r',[['1','👍 Gut','g'],['0','👌 OK','o'],['-1','👎 Schlecht','b']],m.r,'rate')}</div>
     <div class="field"><label>Notiz</label><textarea id="mNote" placeholder="z. B. Take 3, Fokus unscharf, bester Gag …" maxlength="500">${esc(m.note)}</textarea></div>
     <div class="row"><button class="btn del" id="mDel">Löschen</button><button class="btn pri" id="mOk">Speichern</button></div>`);
   segBind($('sheet'));
@@ -391,7 +399,7 @@ function buildPremiereXml(s){
   const markers=list.map((m,i)=>`
     <marker>
       <comment>${xmlEsc([m.note, 'Uhrzeit '+fmtTod(m.t), 'Laufzeit '+fmtDur(m.t-s.t0)].filter(Boolean).join(' | '))}</comment>
-      <name>${m.r>0?'GUT':'SCHLECHT'} #${i+1}</name>
+      <name>${RT(m.r).w} #${i+1}</name>
       <in>${ins[i]}</in>
       <out>-1</out>
     </marker>`).join('');
@@ -420,25 +428,25 @@ function buildPremiereXml(s){
 `;
 }
 function buildTxt(s){
-  const list=sorted(s), g=list.filter(m=>m.r>0).length;
+  const list=sorted(s), c=counts(list);
   const lines=[
     `Session: ${s.name}`,
     `Datum:   ${fmtDate(s.createdAt)}`,
     `Framerate: ${s.fps} fps · Timecode-Basis: ${s.tcBase==='tod'?'Uhrzeit':'Laufzeit ab Start'}`,
     `Laufzeit-Start (00:00:00): ${fmtTod(s.t0)}`,
-    `Marker: ${list.length} (👍 ${g} / 👎 ${list.length-g})`,
+    `Marker: ${list.length} (👍 ${c.g} / 👌 ${c.o} / 👎 ${c.b})`,
     '',
     'Nr   Bewertung     Uhrzeit        Laufzeit       Timecode     Notiz',
     '-'.repeat(86)
   ];
   list.forEach((m,i)=>lines.push(
-    `${String(i+1).padEnd(4)} ${(m.r>0?'👍 GUT':'👎 SCHLECHT').padEnd(13)} ${fmtTod(m.t)}   ${fmtDur(m.t-s.t0).padEnd(13)}  ${markerTc(s,m.t).padEnd(11)}  ${m.note.replace(/\s+/g,' ')}`));
+    `${String(i+1).padEnd(4)} ${(RT(m.r).ic+' '+RT(m.r).w).padEnd(13)} ${fmtTod(m.t)}   ${fmtDur(m.t-s.t0).padEnd(13)}  ${markerTc(s,m.t).padEnd(11)}  ${m.note.replace(/\s+/g,' ')}`));
   return lines.join('\n')+'\n';
 }
 function buildCsv(s){
   const q=v=>`"${String(v).replace(/"/g,'""')}"`;
   const rows=[['Nr','Bewertung','Uhrzeit','Laufzeit','Timecode','Framerate','Notiz']];
-  sorted(s).forEach((m,i)=>rows.push([i+1,m.r>0?'gut':'schlecht',fmtTod(m.t),fmtDur(m.t-s.t0),markerTc(s,m.t),s.fps,m.note]));
+  sorted(s).forEach((m,i)=>rows.push([i+1,RT(m.r).l,fmtTod(m.t),fmtDur(m.t-s.t0),markerTc(s,m.t),s.fps,m.note]));
   return '﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')+'\r\n';
 }
 function mkFile(name, text, type){ return new File([text], name, {type}); }
@@ -463,7 +471,7 @@ function openExport(){
     csv:()=>mkFile(`${b}_Marker.csv`, buildCsv(s), 'text/csv'),
   };
   openSheet(`<h2>Export · ${esc(s.name)}</h2>
-    <button class="xbtn" data-k="xml"><span class="ic">🎬</span><span><div class="t">Premiere-Pro-Marker (.xml)</div><div class="s">Sequenz mit allen Markern, Name GUT/SCHLECHT, Notiz als Kommentar</div></span></button>
+    <button class="xbtn" data-k="xml"><span class="ic">🎬</span><span><div class="t">Premiere-Pro-Marker (.xml)</div><div class="s">Sequenz mit allen Markern, Name GUT/OK/SCHLECHT, Notiz als Kommentar</div></span></button>
     <button class="xbtn" data-k="txt"><span class="ic">📝</span><span><div class="t">Textliste (.txt)</div><div class="s">Lesbare Übersicht zum Weiterschicken</div></span></button>
     <button class="xbtn" data-k="csv"><span class="ic">📊</span><span><div class="t">Tabelle (.csv)</div><div class="s">Für Excel / Numbers</div></span></button>
     <button class="xbtn" data-k="all"><span class="ic">📦</span><span><div class="t">Alle drei Dateien</div><div class="s">Zusammen teilen (AirDrop, Mail, Dateien …)</div></span></button>
