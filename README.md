@@ -4,7 +4,7 @@ Web-App für iPhone: **https://lordascona.github.io/take-maker/** in Safari öff
 
 ## Bedienung
 1. **＋ Neue Session** → Name, Framerate, Timecode-Basis wählen → *Starten*.
-2. **👍 GUT / 👌 OK / 👎 SCHLECHT** drücken → Uhrzeit + Laufzeit werden beim ersten Berühren auf die Millisekunde gespeichert.
+2. **👍 GUT / 🆗 OK / 👎 SCHLECHT** drücken → Uhrzeit + Laufzeit werden beim ersten Berühren auf die Millisekunde gespeichert.
 3. **⟲ Laufzeit auf 0** beim Kamerastart / an der Klappe drücken (setzt den Nullpunkt der Laufzeit).
 4. Marker antippen → Notiz, Bewertung ändern, löschen. Fehldruck: direkt „Rückgängig“.
 5. **Export** → Premiere-XML, Textliste (.txt), Tabelle (.csv) – per AirDrop, Mail, Dateien …

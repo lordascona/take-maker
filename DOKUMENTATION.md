@@ -38,7 +38,7 @@ Einstellungen lassen sich später über **⚙︎ Einstellungen** in der Session 
 | Button | Bewertung | Export-Name |
 |---|---|---|
 | 👍 grün | gut | `GUT #n` |
-| 👌 gelb | ok / mittel | `OK #n` |
+| 🆗 gelb | ok / mittel | `OK #n` |
 | 👎 rot | schlecht | `SCHLECHT #n` |
 
 - Der Zeitpunkt wird beim **ersten Berühren** gespeichert, nicht beim Loslassen.
@@ -50,7 +50,7 @@ Einstellungen lassen sich später über **⚙︎ Einstellungen** in der Session 
 
 ### Marker bearbeiten
 Marker in der Liste antippen. Dort kannst du
-- die Bewertung ändern (👍 / 👌 / 👎),
+- die Bewertung ändern (👍 / 🆗 / 👎),
 - eine Notiz hinzufügen (max. 500 Zeichen),
 - den Marker löschen.
 
@@ -154,7 +154,7 @@ Gespeichert unter dem Schlüssel `takemarker.v1` als JSON:
 
 **Hosting:** GitHub Pages, Branch `main`, Ordner `/`. Jeder Push auf `main` geht nach ca. einer Minute online.
 
-**Bei Änderungen am Code** in `sw.js` die Versionsnummer in `CACHE` hochzählen (z. B. `takemarker-v3` → `takemarker-v4`), damit die iPhones die neue Version laden.
+**Bei Änderungen am Code** in `sw.js` die Versionsnummer in `CACHE` hochzählen (z. B. `takemarker-v4` → `takemarker-v5`), damit die iPhones die neue Version laden.
 
 ---
 
@@ -163,5 +163,6 @@ Gespeichert unter dem Schlüssel `takemarker.v1` als JSON:
 | Datum | Änderung |
 |---|---|
 | 01.12.2026 | Erste Version: 👍/👎, Sessions, Notizen, Export als Premiere-XML, TXT und CSV, offline-fähig |
-| 17.12.2026 | Mittlere Wertung 👌 OK (gelb) ergänzt, in App und allen Exporten |
+| 17.12.2026 | Mittlere Wertung 🆗 OK (gelb) ergänzt, in App und allen Exporten |
 | 17.12.2026 | Sessions lassen sich direkt auf der Startseite exportieren und löschen |
+| 17.12.2026 | Emoji der mittleren Wertung von 👌 auf 🆗 geändert |

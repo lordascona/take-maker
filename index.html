@@ -148,14 +148,14 @@ details ol{padding-left:20px;margin:6px 0}
     <button class="sync" id="syncBtn" title="Laufzeit auf 0 setzen">⟲<br>Laufzeit<br>auf 0</button>
   </div>
   <div class="stats">
-    <span>👍 <b id="nGood">0</b></span><span>👌 <b id="nOk">0</b></span><span>👎 <b id="nBad">0</b></span>
+    <span>👍 <b id="nGood">0</b></span><span>🆗 <b id="nOk">0</b></span><span>👎 <b id="nBad">0</b></span>
     <span style="flex:1"></span>
     <button id="editSession" style="color:var(--accent);font-size:14px">⚙︎ Einstellungen</button>
   </div>
   <div class="mlist" id="markerList"></div>
   <div class="pads">
     <button class="pad g" id="padGood" aria-label="Gut markieren">👍<span>GUT</span></button>
-    <button class="pad o" id="padOk" aria-label="OK markieren">👌<span>OK</span></button>
+    <button class="pad o" id="padOk" aria-label="OK markieren">🆗<span>OK</span></button>
     <button class="pad b" id="padBad" aria-label="Schlecht markieren">👎<span>SCHLECHT</span></button>
   </div>
 </section>
@@ -229,7 +229,7 @@ function haptic(){
 }
 
 /* ---------- Ratings ---------- */
-const RATE={'1':{ic:'👍',w:'GUT',l:'gut',c:'g',f:'flashG'},'0':{ic:'👌',w:'OK',l:'ok',c:'o',f:'flashO'},'-1':{ic:'👎',w:'SCHLECHT',l:'schlecht',c:'b',f:'flashB'}};
+const RATE={'1':{ic:'👍',w:'GUT',l:'gut',c:'g',f:'flashG'},'0':{ic:'🆗',w:'OK',l:'ok',c:'o',f:'flashO'},'-1':{ic:'👎',w:'SCHLECHT',l:'schlecht',c:'b',f:'flashB'}};
 const RT=r=>RATE[String(r)]||RATE['-1'];
 const counts=ms=>({g:ms.filter(m=>m.r===1).length,o:ms.filter(m=>m.r===0).length,b:ms.filter(m=>m.r===-1).length});
 
@@ -249,7 +249,7 @@ function renderSessions(){
     return `<div class="card" data-id="${s.id}">
       <button class="open"><div class="grow"><div class="t">${esc(s.name)}</div>
       <div class="s">${fmtDate(s.createdAt)} · ${s.fps} fps · TC ${s.tcBase==='tod'?'Uhrzeit':'Laufzeit'}</div>
-      <div class="pills"><span class="pill">👍 ${g}</span><span class="pill">👌 ${o}</span><span class="pill">👎 ${b}</span></div></div>
+      <div class="pills"><span class="pill">👍 ${g}</span><span class="pill">🆗 ${o}</span><span class="pill">👎 ${b}</span></div></div>
       <span style="color:var(--muted)">›</span></button>
       <div class="acts">
       <button class="act" data-a="export" ${s.markers.length?'':'disabled'}>⤴︎ Exportieren</button>
@@ -278,7 +278,7 @@ function renderMarkers(){
   const c=counts(list);
   $('nGood').textContent=c.g; $('nOk').textContent=c.o; $('nBad').textContent=c.b;
   const el=$('markerList');
-  if(!list.length){ el.innerHTML='<div class="hint" style="text-align:center;margin-top:24px">Drück 👍, 👌 oder 👎 – der Zeitpunkt wird sofort gespeichert.<br>Tippe danach auf einen Marker, um eine Notiz hinzuzufügen.</div>'; return; }
+  if(!list.length){ el.innerHTML='<div class="hint" style="text-align:center;margin-top:24px">Drück 👍, 🆗 oder 👎 – der Zeitpunkt wird sofort gespeichert.<br>Tippe danach auf einen Marker, um eine Notiz hinzuzufügen.</div>'; return; }
   el.innerHTML = list.map((m,i)=>({m,i})).reverse().map(({m,i})=>`
     <button class="mrow ${RT(m.r).c}" data-id="${m.id}">
       <span class="n mono">#${i+1}</span><span class="ic">${RT(m.r).ic}</span>
@@ -391,7 +391,7 @@ function editMarker(id){
       <div><span>Laufzeit</span><span>${fmtDur(m.t-cur.t0)}</span></div>
       <div><span>Timecode</span><span>${markerTc(cur,m.t)} @ ${cur.fps}</span></div>
     </div>
-    <div class="field"><label>Bewertung</label>${segHtml('r',[['1','👍 Gut','g'],['0','👌 OK','o'],['-1','👎 Schlecht','b']],m.r,'rate')}</div>
+    <div class="field"><label>Bewertung</label>${segHtml('r',[['1','👍 Gut','g'],['0','🆗 OK','o'],['-1','👎 Schlecht','b']],m.r,'rate')}</div>
     <div class="field"><label>Notiz</label><textarea id="mNote" placeholder="z. B. Take 3, Fokus unscharf, bester Gag …" maxlength="500">${esc(m.note)}</textarea></div>
     <div class="row"><button class="btn del" id="mDel">Löschen</button><button class="btn pri" id="mOk">Speichern</button></div>`);
   segBind($('sheet'));
@@ -451,7 +451,7 @@ function buildTxt(s){
     `Datum:   ${fmtDate(s.createdAt)}`,
     `Framerate: ${s.fps} fps · Timecode-Basis: ${s.tcBase==='tod'?'Uhrzeit':'Laufzeit ab Start'}`,
     `Laufzeit-Start (00:00:00): ${fmtTod(s.t0)}`,
-    `Marker: ${list.length} (👍 ${c.g} / 👌 ${c.o} / 👎 ${c.b})`,
+    `Marker: ${list.length} (👍 ${c.g} / 🆗 ${c.o} / 👎 ${c.b})`,
     '',
     'Nr   Bewertung     Uhrzeit        Laufzeit       Timecode     Notiz',
     '-'.repeat(86)
