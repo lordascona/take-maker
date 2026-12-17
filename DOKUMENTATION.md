@@ -28,7 +28,11 @@ Eine Session ist ein Drehtag, eine Szene oder ein Block, den du getrennt exporti
 | **Framerate** | 23.976, 24, 25, 29.97, 30, 50, 59.94 oder 60 fps. Muss zur Kamera passen. |
 | **Timecode-Basis** | **Uhrzeit**: Die Kamera nimmt mit Time-of-Day-Timecode auf (TC = Uhrzeit). **Laufzeit**: Die Zeit zählt ab dem Moment, in dem du „⟲ Laufzeit auf 0“ drückst. |
 
-Einstellungen lassen sich später über **⚙︎ Einstellungen** ändern. Dort kann die Session auch gelöscht werden.
+Auf der Startseite hat jede Session zwei Buttons:
+- **⤴︎ Exportieren** öffnet direkt das Export-Menü, ohne die Session zu öffnen. Bei Sessions ohne Marker ist der Button ausgegraut.
+- **🗑 Löschen** löscht die Session nach einer Sicherheitsabfrage. Gelöschte Marker lassen sich nicht wiederherstellen, also vorher exportieren.
+
+Einstellungen lassen sich später über **⚙︎ Einstellungen** in der Session ändern. Dort kann die Session ebenfalls gelöscht werden.
 
 ### Markieren
 | Button | Bewertung | Export-Name |
@@ -56,7 +60,7 @@ Die Nummern (#1, #2 …) richten sich immer nach der zeitlichen Reihenfolge.
 
 ## 3. Export
 
-Über **Export** oben rechts. Die Dateien gehen über das iOS-Teilen-Menü raus (AirDrop, Mail, Dateien, Nachrichten …).
+Über **Export** oben rechts in der Session oder über **⤴︎ Exportieren** auf der Startseite. Die Dateien gehen über das iOS-Teilen-Menü raus (AirDrop, Mail, Dateien, Nachrichten …).
 
 | Datei | Inhalt | Wofür |
 |---|---|---|
@@ -150,7 +154,7 @@ Gespeichert unter dem Schlüssel `takemarker.v1` als JSON:
 
 **Hosting:** GitHub Pages, Branch `main`, Ordner `/`. Jeder Push auf `main` geht nach ca. einer Minute online.
 
-**Bei Änderungen am Code** in `sw.js` die Versionsnummer in `CACHE` hochzählen (z. B. `takemarker-v2` → `takemarker-v3`), damit die iPhones die neue Version laden.
+**Bei Änderungen am Code** in `sw.js` die Versionsnummer in `CACHE` hochzählen (z. B. `takemarker-v3` → `takemarker-v4`), damit die iPhones die neue Version laden.
 
 ---
 
@@ -160,3 +164,4 @@ Gespeichert unter dem Schlüssel `takemarker.v1` als JSON:
 |---|---|
 | 01.12.2026 | Erste Version: 👍/👎, Sessions, Notizen, Export als Premiere-XML, TXT und CSV, offline-fähig |
 | 17.12.2026 | Mittlere Wertung 👌 OK (gelb) ergänzt, in App und allen Exporten |
+| 17.12.2026 | Sessions lassen sich direkt auf der Startseite exportieren und löschen |

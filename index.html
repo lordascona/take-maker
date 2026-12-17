@@ -38,7 +38,15 @@ header h1{flex:1;margin:0;font-size:17px;font-weight:650;text-align:center;white
 
 /* Sessions list */
 .list{flex:1;overflow:auto;padding:4px 14px calc(110px + var(--safe-b))}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+.card .open{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 16px 10px}
+.card .pills{display:flex;gap:6px;margin-top:8px}
+.card .pill{white-space:nowrap}
+.card .acts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.card .act{padding:12px 8px;font-size:15px;font-weight:600;color:var(--accent);white-space:nowrap}
+.card .act+.act{border-left:1px solid var(--line)}
+.card .act.del{color:var(--bad)}
+.card .act:disabled{opacity:.35}
 .card .t{font-weight:600}.card .s{color:var(--muted);font-size:13px;margin-top:2px}
 .card .grow{flex:1;min-width:0}
 .pill{font-size:13px;padding:3px 8px;border-radius:99px;background:var(--panel2)}
@@ -238,13 +246,23 @@ function renderSessions(){
   if(!db.sessions.length){ el.innerHTML='<div class="empty">Noch keine Session.<br>Leg eine an, z.&nbsp;B. pro Drehtag oder Szene.</div>'; return; }
   el.innerHTML = db.sessions.slice().sort((a,b)=>b.createdAt-a.createdAt).map(s=>{
     const {g,o,b}=counts(s.markers);
-    return `<button class="card" data-id="${s.id}"><div class="grow"><div class="t">${esc(s.name)}</div>
-      <div class="s">${fmtDate(s.createdAt)} · ${s.fps} fps · TC ${s.tcBase==='tod'?'Uhrzeit':'Laufzeit'}</div></div>
-      <span class="pill">👍 ${g}</span><span class="pill">👌 ${o}</span><span class="pill">👎 ${b}</span></button>`;
+    return `<div class="card" data-id="${s.id}">
+      <button class="open"><div class="grow"><div class="t">${esc(s.name)}</div>
+      <div class="s">${fmtDate(s.createdAt)} · ${s.fps} fps · TC ${s.tcBase==='tod'?'Uhrzeit':'Laufzeit'}</div>
+      <div class="pills"><span class="pill">👍 ${g}</span><span class="pill">👌 ${o}</span><span class="pill">👎 ${b}</span></div></div>
+      <span style="color:var(--muted)">›</span></button>
+      <div class="acts">
+      <button class="act" data-a="export" ${s.markers.length?'':'disabled'}>⤴︎ Exportieren</button>
+      <button class="act del" data-a="delete" aria-label="Session löschen">🗑 Löschen</button></div></div>`;
   }).join('');
 }
 $('sessionList').addEventListener('click', e=>{
-  const c=e.target.closest('.card'); if(c) openSession(c.dataset.id);
+  const c=e.target.closest('.card'); if(!c) return;
+  const s=db.sessions.find(x=>x.id===c.dataset.id); if(!s) return;
+  const a=e.target.closest('.act');
+  if(!a){ openSession(s.id); return; }
+  if(a.dataset.a==='export') openExport(s);
+  if(a.dataset.a==='delete' && deleteSession(s)) renderSessions();
 });
 
 function openSession(id){
@@ -253,7 +271,7 @@ function openSession(id){
   $('recTitle').textContent=cur.name;
   renderMarkers(); show('sRec'); wake(true);
 }
-$('back').onclick=()=>{ cur=null; db.activeId=null; save(); renderSessions(); show('sSessions'); wake(false); };
+$('back').onclick=()=>{ $('toast').classList.remove('on'); cur=null; db.activeId=null; save(); renderSessions(); show('sSessions'); wake(false); };
 
 function renderMarkers(){
   const list=sorted(cur);
@@ -358,8 +376,7 @@ function sessionForm(s){
     }else{ Object.assign(s,{name,fps,tcBase}); save(); $('recTitle').textContent=name; renderMarkers(); closeSheet(); }
   };
   if(!isNew) $('fDel').onclick=()=>{
-    if(!confirm(`Session „${s.name}“ mit ${s.markers.length} Markern endgültig löschen?`)) return;
-    db.sessions=db.sessions.filter(x=>x!==s); save(); closeSheet(); $('back').onclick();
+    if(deleteSession(s)){ closeSheet(); $('back').onclick(); }
   };
 }
 $('newSession').onclick=()=>sessionForm(null);
@@ -461,8 +478,13 @@ async function shareFiles(files){
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
   }
 }
-function openExport(){
-  const s=cur;
+function deleteSession(s){
+  const n=s.markers.length;
+  if(!confirm(`Session „${s.name}“ mit ${n} Marker${n===1?'':'n'} endgültig löschen?${n?'\n\nTipp: Vorher exportieren, gelöschte Marker lassen sich nicht wiederherstellen.':''}`)) return false;
+  db.sessions=db.sessions.filter(x=>x!==s); if(db.activeId===s.id) db.activeId=null; save(); return true;
+}
+function openExport(s){
+  s=s||cur;
   if(!s.markers.length){ alert('Noch keine Marker in dieser Session.'); return; }
   const b=fileBase(s);
   const files={
@@ -486,7 +508,7 @@ function openExport(){
     const k=x.dataset.k; shareFiles(k==='all'?[files.xml(),files.txt(),files.csv()]:[files[k]()]);
   });
 }
-$('openMenu').onclick=openExport;
+$('openMenu').onclick=()=>openExport(cur);
 
 /* ---------- Boot ---------- */
 renderSessions();
