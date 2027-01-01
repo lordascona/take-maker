@@ -33,9 +33,24 @@ button:disabled{opacity:.45;cursor:default}
 #karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
 .platz{display:flex;flex-direction:column;gap:8px;min-width:0}
 .platz h3{font:italic 500 1.25rem var(--display);color:var(--gold);margin:0;text-align:center}
-.bild{aspect-ratio:7/12;width:100%;max-width:230px;align-self:center;border:1px solid var(--gold);border-radius:12px;outline:1px solid var(--linie);outline-offset:-9px;background:var(--samt);display:grid;place-items:center;overflow:hidden;color:var(--leise);text-align:center;padding:0}
+.bild{aspect-ratio:4/7;width:100%;max-width:230px;align-self:center;border:1px solid var(--gold);border-radius:12px;outline:1px solid var(--linie);outline-offset:-9px;background:var(--samt);display:grid;place-items:center;overflow:hidden;color:var(--leise);text-align:center;padding:0}
 .bild img{width:100%;height:100%;object-fit:cover}
 .bild span{font:500 3rem var(--display);color:var(--gold)}
+.bild.hat{outline:0}
+.motiv{width:100%;height:100%;background:url(karten.webp) 0 0/1300% 600%}
+#karten .platz:only-child .bild{max-width:260px}
+.himmel{position:relative;border:1px solid var(--linie);border-radius:18px 18px 0 0;overflow:hidden;line-height:0}
+.himmel svg{width:100%;height:auto;display:block}
+.himmel output{position:absolute;left:0;right:0;top:10px;text-align:center;font:italic 700 1.7rem/1.2 var(--display);color:#fff;text-shadow:0 1px 8px #0d0b1e,0 0 3px #0d0b1e}
+#wetter{-webkit-appearance:none;appearance:none;width:100%;height:16px;margin:0;padding:0;border:0;border-radius:0 0 18px 18px;background:linear-gradient(90deg,#3b3566,#52669a,#8d89b8,#e79aa0,#e2b866);cursor:pointer}
+#wetter::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--gold) 55%,#a8762a);box-shadow:0 0 0 4px #e2b86640,0 0 18px 4px #e2b86699}
+#wetter::-moz-range-thumb{width:34px;height:34px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--gold) 55%,#a8762a);box-shadow:0 0 0 4px #e2b86640,0 0 18px 4px #e2b86699}
+.enden{display:flex;justify-content:space-between;font-size:.8rem;color:var(--leise);margin:12px 0 16px}
+#regen{animation:fall .7s linear infinite}
+@keyframes fall{to{transform:translate(-6px,24px)}}
+#blitz{animation:zuck 3.5s infinite}
+@keyframes zuck{0%,88%,94%,100%{opacity:0}90%,96%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#regen,#blitz{animation:none}}
 .knoepfe{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .status{font-size:.85rem;color:var(--leise);min-height:1.4em;text-align:center}
 #kamera{position:fixed;inset:0;background:#0d0b1ef5;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
@@ -60,8 +75,25 @@ footer{margin-top:40px;font-size:.82rem;color:var(--leise)}
       <div><label for="geburt">Geburtsdatum</label><input id="geburt" type="date"></div>
     </div>
     <p class="status" id="zahlen" style="text-align:left"></p>
-    <label>Wie fühlst du dich gerade?</label>
-    <div class="chips" id="stimmungen"></div>
+    <label for="wetter">Wie ist dein Seelenwetter gerade?</label>
+    <div class="himmel">
+      <svg viewBox="0 0 640 220" aria-hidden="true">
+        <defs><linearGradient id="luft" x1="0" y1="0" x2="0" y2="1"><stop id="oben" offset="0"/><stop id="unten" offset="1"/></linearGradient></defs>
+        <rect width="640" height="220" fill="url(#luft)"/>
+        <g id="sonne"><circle r="62" fill="#ffd97a" opacity=".25"/><circle r="38" fill="#ffd97a"/></g>
+        <g id="wolken" fill="#cfcbe6">
+          <path d="M90 120a30 30 0 0 1 35-42 45 45 0 0 1 82 6 28 28 0 0 1 10 54H112a24 24 0 0 1-22-18Z"/>
+          <path d="M390 104a28 28 0 0 1 33-40 42 42 0 0 1 77 6 26 26 0 0 1 9 50H411a23 23 0 0 1-21-16Z"/>
+          <path d="M245 152a24 24 0 0 1 28-34 36 36 0 0 1 66 5 22 22 0 0 1 8 43h-84a20 20 0 0 1-18-14Z"/>
+        </g>
+        <path id="blitz" d="M330 132l-26 42h18l-14 38 40-52h-20l14-28Z" fill="#ffe9a8"/>
+        <g id="regen" stroke="#a9c4f0" stroke-width="3" stroke-linecap="round"></g>
+        <path d="M0 220v-28q90-34 190-8t210-4q130-36 240 6v34Z" fill="#1d1a3a"/>
+      </svg>
+      <output id="wetterwort" for="wetter"></output>
+    </div>
+    <input id="wetter" type="range" min="0" max="100">
+    <div class="enden"><span>Gewitter</span><span>Sonnenschein</span></div>
     <label for="notiz">Was beschäftigt dich? (freiwillig)</label>
     <textarea id="notiz" rows="3" placeholder="Ein paar Sätze reichen."></textarea>
   </section>
@@ -88,7 +120,7 @@ footer{margin-top:40px;font-size:.82rem;color:var(--leise)}
     <button type="button" id="kopieren" hidden>Deutung kopieren</button>
   </section>
 
-  <footer>Tarot ist eine Einladung zum Nachdenken und sagt die Zukunft nicht voraus. Deine Angaben und Fotos werden in diesem Browser gespeichert und für Erkennung und Deutung an Claude gesendet. <button type="button" id="neu">Alles löschen</button></footer>
+  <footer>Kartenbilder: Rider-Waite-Smith von Pamela Colman Smith, 1909. Tarot ist eine Einladung zum Nachdenken und sagt die Zukunft nicht voraus. Deine Angaben und Fotos werden in diesem Browser gespeichert und für Erkennung und Deutung an Claude gesendet. <button type="button" id="neu">Alles löschen</button></footer>
 </main>
 
 <div id="kamera" hidden>
@@ -104,12 +136,12 @@ const $ = id => document.getElementById(id);
 const GROSSE = ["Der Narr","Der Magier","Die Hohepriesterin","Die Herrscherin","Der Herrscher","Der Hierophant","Die Liebenden","Der Wagen","Die Kraft","Der Eremit","Rad des Schicksals","Gerechtigkeit","Der Gehängte","Der Tod","Die Mäßigkeit","Der Teufel","Der Turm","Der Stern","Der Mond","Die Sonne","Das Gericht","Die Welt"];
 const KLEINE = ["Stäbe","Kelche","Schwerter","Münzen"].flatMap(f => ["Ass","Zwei","Drei","Vier","Fünf","Sechs","Sieben","Acht","Neun","Zehn","Bube","Ritter","Königin","König"].map(r => `${r} der ${f}`));
 const ALLE = [...GROSSE, ...KLEINE];
-const STIMMUNGEN = ["hoffnungsvoll","unsicher","erschöpft","aufgeregt","nachdenklich","traurig","gelassen","neugierig"];
+const WETTER = ["Gewitter im Kopf","Dauerregen","Nebelschwaden","Wolkig mit Lücken","Es klart auf","Milde Sonne","Strahlend hell"];
 const ZEITRAEUME = ["Heute","Diese Woche","Dieser Monat","Dieses Jahr","Eigener Zeitraum"];
 const KEY = "kartenblick-v1";
 const leer = () => ({karte:"", foto:"", status:""});
-let z = {name:"", geburt:"", notiz:"", stimmung:[], zeitraum:"Heute", eigen:"", anzahl:3, plaetze:[leer(),leer(),leer()], text:""};
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) z = {...z, ...s}; } catch {}
+let z = {name:"", geburt:"", notiz:"", wetter:50, v:2, zeitraum:"Heute", eigen:"", anzahl:1, plaetze:[leer(),leer(),leer()], text:""};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) z = {...z, ...s, ...(s.v === 2 ? {} : {anzahl:1, v:2})}; } catch {}
 const speichern = () => { try { localStorage.setItem(KEY, JSON.stringify(z)); } catch {} };
 
 let sample = null, mitBildern = false, bereit = false, ctl = null;
@@ -140,6 +172,13 @@ function el(tag, props = {}, ...kinder){
   return e;
 }
 
+// karten.webp: 13 Spalten × 6 Zeilen, Reihenfolge wie ALLE
+function kartenbild(name){
+  const i = ALLE.indexOf(name), e = el("div", {className:"motiv", role:"img", ariaLabel:name});
+  e.style.backgroundPosition = `${(i % 13) / 12 * 100}% ${Math.floor(i / 13) / 5 * 100}%`;
+  return e;
+}
+
 function zeichneKarten(){
   document.querySelectorAll("[data-anzahl]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.anzahl === z.anzahl));
   $("karten").replaceChildren(...positionen().map((titel, i) => {
@@ -147,7 +186,9 @@ function zeichneKarten(){
     const datei = el("input", {type:"file", accept:"image/*", hidden:true, id:`datei${i}`});
     datei.onchange = () => { if (datei.files[0]) nimmFoto(i, datei.files[0]); };
     const bild = el("button", {type:"button", className:"bild", ariaLabel:`Foto für ${titel} hochladen`},
-      p.foto ? el("img", {src:p.foto, alt:p.karte || "Dein Kartenfoto"}) : el("span", {textContent:"✦"}));
+      p.karte ? kartenbild(p.karte)
+      : p.foto ? el("img", {src:p.foto, alt:"Dein Kartenfoto"}) : el("span", {textContent:"✦"}));
+    if (p.karte || p.foto) bild.classList.add("hat");
     bild.onclick = () => datei.click();
     bild.ondragover = e => e.preventDefault();
     bild.ondrop = e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) nimmFoto(i, f); };
@@ -265,7 +306,7 @@ Format: für jede Karte eine Überschrift "## Position: Kartenname" und ein bis 
 Vorname: ${z.name || "nicht angegeben"}
 Geburtsdatum: ${z.geburt || "nicht angegeben"}
 ${x ? `Sternzeichen: ${x.zeichen}\nLebenszahl: ${x.lebenszahl}\nGeburtskarte: ${x.geburtskarte}` : ""}
-Stimmung: ${z.stimmung.join(", ") || "nicht angegeben"}
+Seelenwetter: „${wetterwort()}“ (${z.wetter} von 100; 0 = Gewitter, 100 = strahlender Sonnenschein)
 Beschäftigt mich: ${z.notiz || "nicht angegeben"}
 Zeitraum der Deutung: ${z.zeitraum === "Eigener Zeitraum" ? z.eigen.trim() || "offen" : z.zeitraum}
 Datum heute: ${new Date().toLocaleDateString("de-DE")}
@@ -311,15 +352,31 @@ function zeichneZeitraum(){
   $("eigen").hidden = z.zeitraum !== "Eigener Zeitraum";
 }
 zeichneZeitraum();
-$("stimmungen").append(...STIMMUNGEN.map(s => {
-  const b = el("button", {type:"button", textContent:s});
-  b.setAttribute("aria-pressed", z.stimmung.includes(s));
-  b.onclick = () => {
-    z.stimmung = z.stimmung.includes(s) ? z.stimmung.filter(x => x !== s) : [...z.stimmung, s];
-    b.setAttribute("aria-pressed", z.stimmung.includes(s)); speichern();
-  };
-  return b;
-}));
+const NS = "http://www.w3.org/2000/svg";
+for (let i = 0; i < 70; i++){
+  const x = (i * 97) % 660, y = 100 + (i * 53) % 100;
+  const l = document.createElementNS(NS, "line");
+  for (const [k, w] of Object.entries({x1:x, y1:y, x2:x-4, y2:y+14})) l.setAttribute(k, w);
+  $("regen").append(l);
+}
+const wetterwort = () => WETTER[Math.min(WETTER.length - 1, Math.floor(z.wetter / 100 * WETTER.length))];
+const mische = (a, b, t) => `rgb(${a.map((v,i) => Math.round(v + (b[i]-v)*t))})`;
+function zeichneWetter(){
+  const t = z.wetter / 100, deckung = (von, bis) => Math.max(0, Math.min(1, (von - t) / (von - bis)));
+  $("oben").setAttribute("stop-color", mische([24,20,48], [72,112,190], t));
+  $("unten").setAttribute("stop-color", mische([70,66,104], [240,170,140], t));
+  $("sonne").setAttribute("transform", `translate(${140 + 340*t} ${200 - 130*t})`);
+  $("sonne").style.opacity = Math.min(1, t * 1.6);
+  $("wolken").style.opacity = deckung(1, .35);
+  $("wolken").setAttribute("fill", mische([92,86,130], [240,236,250], t));
+  $("regen").style.opacity = deckung(.45, .2);
+  $("blitz").style.display = t < .15 ? "" : "none";
+  $("wetterwort").textContent = wetterwort();
+  $("wetter").setAttribute("aria-valuetext", wetterwort());
+}
+$("wetter").value = z.wetter;
+$("wetter").oninput = () => { z.wetter = +$("wetter").value; speichern(); zeichneWetter(); };
+zeichneWetter();
 document.querySelectorAll("[data-anzahl]").forEach(b => b.onclick = () => { z.anzahl = +b.dataset.anzahl; speichern(); zeichneKarten(); });
 for (const p of z.plaetze) if (p.status.endsWith("…")) p.status = "Unterbrochen. Bitte Foto neu wählen oder Karte auswählen.";
 zeigeZahlen(); zeigeDeutung(z.text); zeichneKarten();
