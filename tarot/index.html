@@ -38,8 +38,6 @@ button:disabled{opacity:.45;cursor:default}
 .bild span{font:500 3rem var(--display);color:var(--gold)}
 .knoepfe{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .status{font-size:.85rem;color:var(--leise);min-height:1.4em;text-align:center}
-.umg{display:flex;align-items:center;gap:8px;font-weight:400;justify-content:center}
-.umg input{width:auto}
 #kamera{position:fixed;inset:0;background:#0d0b1ef5;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
 #kamera video{max-width:100%;max-height:70%;border:1px solid var(--gold);border-radius:12px}
 #deutung h3{font:700 1.45rem var(--display);color:var(--gold);margin:24px 0 6px}
@@ -75,7 +73,7 @@ footer{margin-top:40px;font-size:.82rem;color:var(--leise)}
       <button type="button" data-anzahl="3">Drei Karten</button>
     </div>
     <div id="karten"></div>
-    <p class="unter" style="font-size:.85rem">Fotografiere jede Karte einzeln, möglichst gerade und ohne Spiegelung. Liegt sie für dich auf dem Kopf, fotografiere sie genau so. Du kannst Fotos auch auf einen Platz ziehen oder die Karte selbst auswählen.</p>
+    <p class="unter" style="font-size:.85rem">Fotografiere jede Karte einzeln, möglichst gerade und ohne Spiegelung. Du kannst Fotos auch auf einen Platz ziehen oder die Karte selbst auswählen.</p>
   </section>
 
   <section>
@@ -104,7 +102,7 @@ const KLEINE = ["Stäbe","Kelche","Schwerter","Münzen"].flatMap(f => ["Ass","Zw
 const ALLE = [...GROSSE, ...KLEINE];
 const STIMMUNGEN = ["hoffnungsvoll","unsicher","erschöpft","aufgeregt","nachdenklich","traurig","gelassen","neugierig"];
 const KEY = "kartenblick-v1";
-const leer = () => ({karte:"", umgekehrt:false, foto:"", status:""});
+const leer = () => ({karte:"", foto:"", status:""});
 let z = {name:"", geburt:"", notiz:"", stimmung:[], anzahl:3, plaetze:[leer(),leer(),leer()], text:""};
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) z = {...z, ...s}; } catch {}
 const speichern = () => { try { localStorage.setItem(KEY, JSON.stringify(z)); } catch {} };
@@ -157,12 +155,9 @@ function zeichneKarten(){
       ...ALLE.map(n => el("option", {value:n, textContent:n})));
     wahl.value = p.karte;
     wahl.onchange = () => { p.karte = wahl.value; p.status = ""; speichern(); zeichneKarten(); };
-    const umg = el("input", {type:"checkbox", checked:p.umgekehrt, id:`umg${i}`});
-    umg.onchange = () => { p.umgekehrt = umg.checked; speichern(); };
     return el("div", {className:"platz"},
       el("h3", {textContent:titel}), bild,
       el("div", {className:"knoepfe"}, kam, hoch), datei, wahl,
-      el("label", {className:"umg"}, umg, "steht auf dem Kopf"),
       el("div", {className:"status", textContent:p.status}));
   }));
   const fehlt = positionen().some((_, i) => !z.plaetze[i].karte);
@@ -201,19 +196,18 @@ async function nimmFoto(i, datei){
   try { klein = await verkleinern(datei); }
   catch { p.status = "Dieses Bildformat geht nicht. Nimm JPG oder PNG."; return zeichneKarten(); }
   const lauf = klein.data;
-  Object.assign(p, {foto:klein.data, karte:"", umgekehrt:false});
+  Object.assign(p, {foto:klein.data, karte:""});
   if (!mitBildern){ p.status = "Erkennung hier nicht verfügbar. Bitte Karte auswählen."; speichern(); return zeichneKarten(); }
   p.status = "Karte wird erkannt …"; zeichneKarten();
   try {
     const r = await sample.json(
       `Auf dem Foto ist eine Tarotkarte. Bestimme, welche. Achte auf Titel, Zahl und Bildmotiv (auch bei anderssprachigen Decks).
 Wähle den Namen exakt aus dieser Liste: ${ALLE.join(", ")}.
-"umgekehrt" ist true, wenn das Kartenbild im Foto auf dem Kopf steht.
-Antworte nur mit JSON: {"karte": "Name aus der Liste" oder null, "umgekehrt": true/false}.
+Antworte nur mit JSON: {"karte": "Name aus der Liste" oder null}.
 Ist keine Tarotkarte erkennbar, setze "karte" auf null.`,
       {images:[klein.blob], cache:false});
     if (p.foto !== lauf) return;
-    if (ALLE.includes(r?.karte)){ p.karte = r.karte; p.umgekehrt = !!r.umgekehrt; p.status = "Erkannt. Stimmt das? Sonst oben ändern."; }
+    if (ALLE.includes(r?.karte)){ p.karte = r.karte; p.status = "Erkannt. Stimmt das? Sonst oben ändern."; }
     else p.status = "Keine Karte erkannt. Neues Foto oder selbst auswählen.";
   } catch (e) {
     if (p.foto !== lauf) return;
@@ -254,7 +248,7 @@ function zeigeDeutung(text){
 
 $("los").onclick = async () => {
   const x = zahlen(z.geburt);
-  const karten = positionen().map((t, i) => `${t}: ${z.plaetze[i].karte} (${z.plaetze[i].umgekehrt ? "umgekehrt" : "aufrecht"})`).join("\n");
+  const karten = positionen().map((t, i) => `${t}: ${z.plaetze[i].karte}`).join("\n");
   const prompt = `Du bist eine einfühlsame Tarot-Deuterin. Schreibe auf Deutsch, per Du, warm und bestärkend.
 Deute die Legung persönlich: Verbinde jede Karte konkret mit der Stimmung und dem, was die Person beschäftigt, und bei drei Karten die Karten untereinander zu einer Geschichte.
 Nutze Sternzeichen, Lebenszahl und Geburtskarte nur dort, wo sie wirklich etwas beitragen.
